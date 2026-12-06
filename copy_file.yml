@@ -1,14 +1,13 @@
 ---
-
--  name: Copying files to remote
-   hosts: servers
-   become: true
-   tasks:
-   - name: Copy files
-     copy:
-       src: /home/irfan/ansible/myfile.txt
-       dest: /tmp/
-       owner: ubuntu
-       group: ubuntu
-       mode: ugo=rw
-       backup: true
+- name: Copying files to remote
+  hosts: servers
+  become: true
+  tasks:
+    - name: Copy files
+      ansible.builtin.copy:
+        src: "{{ src_file | default('./myfile.txt') }}"
+        dest: "{{ dest_dir | default('/tmp/') }}"
+        owner: "{{ file_owner | default('ubuntu') }}"
+        group: "{{ file_group | default('ubuntu') }}"
+        mode: "0644"
+        backup: true

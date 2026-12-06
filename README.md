@@ -1,104 +1,75 @@
-# 🚀 Ansible Playbooks Collection
+# ansible-playbooks
 
-A collection of **Ansible playbooks** for automating common system administration and DevOps tasks.
+Small Ansible playbook examples for basic Linux host tasks (copy a file, print a message, manage files/directories).
 
-This repository is part of my journey into DevOps and automation using tools like Ansible.
+## Overview
 
----
+- **Status:** example playbooks; intended to be run against hosts you define in an inventory.
+- **Playbooks:**
+  - `hello.yml` — prints a greeting with `ansible.builtin.debug`.
+  - `copy_file.yml` — copies a local file to remote hosts (paths/owner overridable via vars).
+  - `module.yml` — ensures a file and directory exist with given permissions.
 
-## 📂 Repository Structure!
+## Architecture
 
-```
-.
-├── copy_files.yml     # Copy files to remote servers
-├── hello.yml          # Basic test playbook (Hello World)
-├── module.yaml        # Practice with Ansible modules
-└── ...
-```
-
----
-
-## ⚙️ Requirements
-
-Before running these playbooks, make sure you have:
-
-* Ansible installed
-* SSH access to target machines
-* Inventory file configured
-
-Install Ansible (Ubuntu):
-
-```
-sudo apt update
-sudo apt install ansible -y
+```mermaid
+flowchart LR
+  Operator[Operator machine\nAnsible installed] -->|ansible-playbook -i inventory.ini| Ansible[Ansible]
+  Ansible -->|SSH| S1[Server host 1]
+  Ansible -->|SSH| S2[Server host N]
+  subgraph Playbooks
+    H[hello.yml]
+    C[copy_file.yml]
+    M[module.yml]
+  end
+  Ansible --- Playbooks
 ```
 
----
+## Prerequisites
 
-## 🖥️ How to Use
+- Ansible installed on the control machine
+- SSH access to target hosts
+- Python available on managed hosts (typical for Ansible modules)
 
-1. Clone the repository:
+## Setup
 
-```
-git clone https://github.com/your-username/ansible-playbooks.git
+```bash
+git clone https://github.com/irfanjat/ansible-playbooks.git
 cd ansible-playbooks
+cp inventory.ini.example inventory.ini
+# Edit inventory.ini with your hosts/user
 ```
 
-2. Run a playbook:
+Example inventory (`inventory.ini.example`):
 
+```ini
+[servers]
+# server1 ansible_host=203.0.113.10 ansible_user=ubuntu
 ```
-ansible-playbook -i inventory.ini copy_files.yml
+
+## Run playbooks
+
+```bash
+ansible-playbook -i inventory.ini hello.yml
+ansible-playbook -i inventory.ini copy_file.yml
+ansible-playbook -i inventory.ini module.yml
 ```
 
----
+`copy_file.yml` variables you can override:
 
-## 📌 Example Playbooks
+```bash
+ansible-playbook -i inventory.ini copy_file.yml \
+  -e "src_file=./myfile.txt dest_dir=/tmp/ file_owner=ubuntu file_group=ubuntu"
+```
 
-### 📄 copy_files.yml
+## Verification
 
-Copies files from local machine to remote servers.
+- Syntax check (no remote hosts needed): `ansible-playbook --syntax-check hello.yml copy_file.yml module.yml`
+- A real run requires reachable hosts in your inventory; review changes with `--check --diff` first.
 
-### 👋 hello.yml
+## Notes / limitations
 
-Simple playbook to test connectivity and execution.
-
-### 🧩 module.yaml
-
-Demonstrates usage of different Ansible modules.
-
----
-
-## 🎯 Goals
-
-* Practice Ansible automation
-* Build real-world DevOps skills
-* Create reusable playbooks
-
----
-
-## 📈 Future Improvements
-
-* Add roles and reusable components
-* Implement dynamic inventory
-* Integrate with CI/CD pipelines
-* Add real-world production scenarios
-
----
-
-## 🤝 Contributing
-
-Feel free to fork this repo and improve it. Suggestions are always welcome!
-
----
-
-## 🧠 Author
-
-**Irfan Ali**
-DevOps Engineer🚀
-
----
-
-## ⭐ Support
-
-If you like this repo, give it a star ⭐
-(helps more than coffee ☕ sometimes)
+- Playbooks target the `servers` host group; update the inventory or playbook `hosts:` to match your environment.
+- `copy_file.yml` defaults to copying `./myfile.txt` if `src_file` is not provided; create/point to a real file before running.
+- `module.yml` uses `become: true` and creates `/tmp/newfile.txt` and `/tmp/myfolder` on remote hosts. Run with care and review paths/ownership for your systems.
+- No secrets should be stored in this repo; use Ansible Vault or environment-based credentials for sensitive values.

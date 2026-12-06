@@ -1,16 +1,19 @@
-- name: File Module
+- name: File module examples
   hosts: servers
-
+  become: true
   tasks:
-    - name: Creating a file
-      file:
+    - name: Ensure a file exists
+      ansible.builtin.file:
         path: /tmp/newfile.txt
-        state: absent
-        owner: ubuntu
-        group: ubuntu
-        mode: u=rwx,g=rw,o=r
+        state: touch
+        owner: "{{ file_owner | default('ubuntu') }}"
+        group: "{{ file_group | default('ubuntu') }}"
+        mode: "0644"
 
-    - name: Creating a directory
-      file:
+    - name: Ensure a directory exists
+      ansible.builtin.file:
         path: /tmp/myfolder
-        state: absent
+        state: directory
+        owner: "{{ file_owner | default('ubuntu') }}"
+        group: "{{ file_group | default('ubuntu') }}"
+        mode: "0755"

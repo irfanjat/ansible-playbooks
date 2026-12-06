@@ -1,11 +1,12 @@
-- name: Hello Avengers
+- name: Hello playbook
   hosts: servers
-  become: yes
+  gather_facts: false
 
   vars:
-    - name: Irfan
+    greeting_name: Irfan
 
   tasks:
     - name: Greet user
-      command: echo "Hello i'm {{name}}"
-  tags: hello-users
+      ansible.builtin.debug:
+        msg: "Hello I'm {{ greeting_name }}"
+      tags: hello-users
